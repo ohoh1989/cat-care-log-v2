@@ -74,24 +74,23 @@
       color: var(--text-sub);
     }
 
-    .google-btn {
+    .google-btn, .btn-primary {
       width: 100%;
       background: var(--active-bg);
       color: var(--active-text);
       border: none;
-      border-radius: 24px;
-      padding: 14px 16px;
+      border-radius: 20px;
+      padding: 13px 16px;
       font-size: 15px;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .google-btn:disabled {
+    .google-btn:disabled, .btn-primary:disabled {
       opacity: 0.6;
       cursor: not-allowed;
     }
 
-    /* App Shell */
     .hidden {
       display: none !important;
     }
@@ -126,7 +125,6 @@
       white-space: nowrap;
     }
 
-    /* Segmented Tabs */
     .tab-bar {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -163,6 +161,87 @@
       margin-bottom: 14px;
     }
 
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    input[type="text"], select {
+      flex: 1;
+      border: 1.5px solid var(--border-color);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 14px;
+      background: #FAFAFC;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    input[type="text"]:focus, select:focus {
+      border-color: var(--active-bg);
+      background: #FFFFFF;
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--tag-bg);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 16px;
+    }
+
+    .chip button {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 14px;
+      line-height: 1;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .item-block {
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #FAFAFC;
+    }
+
+    .item-block-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .item-name {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .muted {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
     .uid-box {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 12px;
@@ -177,22 +256,24 @@
       background: var(--tag-bg);
       color: var(--text-main);
       border: none;
-      border-radius: 16px;
+      border-radius: 14px;
       padding: 10px 14px;
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .btn-danger-outline {
       background: #FFF5F5;
       color: var(--danger-text);
       border: 1px solid #FECACA;
-      border-radius: 16px;
-      padding: 10px 14px;
-      font-size: 14px;
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .toast {
@@ -244,33 +325,61 @@
       <button class="tab-btn" data-tab="tab-settings">設定</button>
     </div>
 
+    <!-- Add Log Placeholder -->
     <section id="tab-add" class="tab-panel">
       <div class="card">
-        <strong>新增紀錄區</strong>
-        <p style="font-size:13px; color:var(--text-sub); margin-bottom:0;">
-          階段二、三會在此接上 <code>cat_meta/settings</code> 動態表單與 <code>cat_logs</code> 寫入功能。
+        <div class="card-title">新增紀錄</div>
+        <p class="muted" id="addSummary" style="margin:0;">
+          載入設定中…
         </p>
       </div>
     </section>
 
+    <!-- History Placeholder -->
     <section id="tab-history" class="tab-panel hidden">
       <div class="card">
-        <strong>歷史查詢區</strong>
-        <p style="font-size:13px; color:var(--text-sub); margin-bottom:0;">
+        <div class="card-title">歷史查詢</div>
+        <p class="muted" style="margin:0;">
           階段三會在此接上對象/項目篩選與 10 / 20 / 50 / 100 筆查詢。
         </p>
       </div>
     </section>
 
+    <!-- Settings Tab -->
     <section id="tab-settings" class="tab-panel hidden">
       <div class="card">
-        <strong>帳號與安全性資訊</strong>
-        <div style="font-size:13px; color:var(--text-sub); margin-top:6px;">
-          登入帳號：<span id="userEmail">--</span>
+        <div class="card-title">對象清單</div>
+        <div class="input-row">
+          <input type="text" id="newCatInput" placeholder="輸入名稱後按新增" />
+          <button id="addCatBtn" class="btn-secondary">新增</button>
         </div>
-        <div style="font-size:12px; color:var(--text-sub); margin-top:10px;">
-          你的專屬 UID（請複製到 Firestore Security Rules 鎖定讀寫）：
+        <div id="catList" class="chip-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">照護項目與快捷標籤</div>
+        <div class="input-row">
+          <input type="text" id="newItemInput" placeholder="輸入項目名稱" />
+          <button id="addItemBtn" class="btn-secondary">新增</button>
         </div>
+        <div id="itemsList"></div>
+        <div style="margin-top:12px;">
+          <label class="muted" for="defaultItemSelect">預設選取項目</label>
+          <select id="defaultItemSelect" style="width:100%; margin-top:6px;"></select>
+        </div>
+      </div>
+
+      <div class="card">
+        <button id="saveSettingsBtn" class="btn-primary">儲存設定到雲端</button>
+        <div class="muted" id="settingsUpdatedAt" style="margin-top:8px; text-align:center;">
+          尚未儲存至雲端
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">帳號與安全性資訊</div>
+        <div class="muted">登入帳號：<span id="userEmail">--</span></div>
+        <div class="muted" style="margin-top:8px;">你的專屬 UID：</div>
         <div class="uid-box" id="userUid">--</div>
         <div style="display:flex; gap:8px;">
           <button id="copyUidBtn" class="btn-secondary">複製 UID</button>
@@ -284,8 +393,10 @@
 
   <script type="module">
     import { loginWithGoogle, logoutUser, subscribeAuth } from "./js/firebase-config.js";
+    import { DEFAULT_SETTINGS, loadSettings, saveSettings } from "./js/settings.js";
 
-    // PWA Icon
+    let currentSettings = structuredClone(DEFAULT_SETTINGS);
+
     function generatePawIcon() {
       const size = 180;
       const canvas = document.createElement("canvas");
@@ -345,6 +456,100 @@
       badge.textContent = navigator.onLine ? "● 已連線" : "● 離線快取";
     }
 
+    function renderSettings() {
+      // Cats
+      const catList = document.getElementById("catList");
+      catList.innerHTML = "";
+      if (currentSettings.cats.length === 0) {
+        catList.innerHTML = `<span class="muted">尚未新增對象</span>`;
+      } else {
+        currentSettings.cats.forEach((name, idx) => {
+          const chip = document.createElement("span");
+          chip.className = "chip";
+          chip.textContent = name + " ";
+          const delBtn = document.createElement("button");
+          delBtn.textContent = "×";
+          delBtn.addEventListener("click", () => {
+            currentSettings.cats.splice(idx, 1);
+            renderSettings();
+          });
+          chip.appendChild(delBtn);
+          catList.appendChild(chip);
+        });
+      }
+
+      // Items & tags
+      const itemsList = document.getElementById("itemsList");
+      const defaultSelect = document.getElementById("defaultItemSelect");
+      itemsList.innerHTML = "";
+      defaultSelect.innerHTML = `<option value="">（不指定）</option>`;
+
+      const itemNames = Object.keys(currentSettings.items);
+      if (itemNames.length === 0) {
+        itemsList.innerHTML = `<div class="muted">尚未新增項目</div>`;
+      } else {
+        itemNames.forEach((itemName) => {
+          const tags = Array.isArray(currentSettings.items[itemName])
+            ? currentSettings.items[itemName]
+            : [];
+
+          const opt = document.createElement("option");
+          opt.value = itemName;
+          opt.textContent = itemName;
+          if (currentSettings.defaultItem === itemName) opt.selected = true;
+          defaultSelect.appendChild(opt);
+
+          const block = document.createElement("div");
+          block.className = "item-block";
+
+          const header = document.createElement("div");
+          header.className = "item-block-header";
+          header.innerHTML = `<span class="item-name">${itemName}</span>`;
+          const delItemBtn = document.createElement("button");
+          delItemBtn.className = "btn-danger-outline";
+          delItemBtn.textContent = "刪除項目";
+          delItemBtn.addEventListener("click", () => {
+            delete currentSettings.items[itemName];
+            if (currentSettings.defaultItem === itemName) {
+              currentSettings.defaultItem = "";
+            }
+            renderSettings();
+          });
+          header.appendChild(delItemBtn);
+
+          const tagInput = document.createElement("input");
+          tagInput.type = "text";
+          tagInput.style.width = "100%";
+          tagInput.placeholder = "快捷標籤（以 、 或 , 分隔）";
+          tagInput.value = tags.join("、");
+          tagInput.addEventListener("input", (e) => {
+            currentSettings.items[itemName] = e.target.value
+              .split(/[、,，]/)
+              .map((s) => s.trim())
+              .filter(Boolean);
+          });
+
+          block.appendChild(header);
+          block.appendChild(tagInput);
+          itemsList.appendChild(block);
+        });
+      }
+
+      // Updated timestamp
+      const updatedEl = document.getElementById("settingsUpdatedAt");
+      updatedEl.textContent = currentSettings.updatedAt
+        ? `上次同步：${new Date(currentSettings.updatedAt).toLocaleString("zh-TW")}`
+        : "尚未儲存至雲端";
+
+      // Summary on add tab
+      const addSummary = document.getElementById("addSummary");
+      if (currentSettings.cats.length === 0 || itemNames.length === 0) {
+        addSummary.textContent = "尚未設定對象或照護項目，請先到「設定」分頁新增並儲存至雲端。";
+      } else {
+        addSummary.textContent = `已同步 ${currentSettings.cats.length} 個對象、${itemNames.length} 個項目。階段三將在此接上紀錄表單。`;
+      }
+    }
+
     // Tab switching
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -353,6 +558,55 @@
         btn.classList.add("active");
         document.getElementById(btn.dataset.tab).classList.remove("hidden");
       });
+    });
+
+    // Settings UI actions
+    document.getElementById("addCatBtn").addEventListener("click", () => {
+      const input = document.getElementById("newCatInput");
+      const val = input.value.trim();
+      if (!val) return;
+      if (currentSettings.cats.includes(val)) {
+        showToast("已存在相同對象");
+        return;
+      }
+      currentSettings.cats.push(val);
+      input.value = "";
+      renderSettings();
+    });
+
+    document.getElementById("addItemBtn").addEventListener("click", () => {
+      const input = document.getElementById("newItemInput");
+      const val = input.value.trim();
+      if (!val) return;
+      if (currentSettings.items[val]) {
+        showToast("已存在相同項目");
+        return;
+      }
+      currentSettings.items[val] = [];
+      if (!currentSettings.defaultItem) {
+        currentSettings.defaultItem = val;
+      }
+      input.value = "";
+      renderSettings();
+    });
+
+    document.getElementById("defaultItemSelect").addEventListener("change", (e) => {
+      currentSettings.defaultItem = e.target.value;
+    });
+
+    document.getElementById("saveSettingsBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("saveSettingsBtn");
+      btn.disabled = true;
+      try {
+        const saved = await saveSettings(currentSettings);
+        currentSettings = saved;
+        renderSettings();
+        showToast("已儲存設定到 Firestore");
+      } catch (err) {
+        showToast("儲存失敗：" + (err.message || "請檢查網路或規則"));
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     // Auth Events
@@ -380,7 +634,7 @@
       showToast("已複製 UID");
     });
 
-    subscribeAuth((user) => {
+    subscribeAuth(async (user) => {
       const authGate = document.getElementById("authGate");
       const appShell = document.getElementById("appShell");
       if (user) {
@@ -388,13 +642,18 @@
         appShell.classList.remove("hidden");
         document.getElementById("userEmail").textContent = user.email || "";
         document.getElementById("userUid").textContent = user.uid || "";
+        try {
+          currentSettings = await loadSettings();
+        } catch (err) {
+          showToast("讀取設定失敗：" + (err.message || "請檢查規則"));
+        }
+        renderSettings();
       } else {
         authGate.classList.remove("hidden");
         appShell.classList.add("hidden");
       }
     });
 
-    // Service Worker
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
